@@ -19,10 +19,11 @@ class ChargeAssignmentService
 {
     /**
      * @param  array<string, mixed>  $data
+     * @param  Collection<int, Member>|null  $members  Si se pasa, reparte solo entre estos miembros en lugar de resolver por ramas/IDs.
      */
-    public function create(array $data, User $creator): Charge
+    public function create(array $data, User $creator, ?Collection $members = null): Charge
     {
-        return DB::transaction(function () use ($data, $creator) {
+        return DB::transaction(function () use ($data, $creator, $members) {
             $charge = Charge::create([
                 'title' => $data['title'],
                 'description' => $data['description'] ?? null,
@@ -31,12 +32,12 @@ class ChargeAssignmentService
                 'type' => $data['type'],
                 'event_id' => $data['event_id'] ?? null,
                 'target_branches' => $data['target_branches'] ?? null,
-                'sibling_discount_applies' => $data['sibling_discount_applies'] ?? false,
+                'sibling_discount_applies' => (bool) ($data['sibling_discount_applies'] ?? false),
                 'created_by' => $creator->id,
             ]);
 
-            $members = $this->resolveMembers($data['target_branches'] ?? [], $data['member_ids'] ?? []);
-            $this->assignMembers($charge, $members);
+            $recipients = $members ?? $this->resolveMembers($data['target_branches'] ?? [], $data['member_ids'] ?? []);
+            $this->assignMembers($charge, $recipients);
 
             return $charge->fresh(['assignments.member']);
         });
@@ -51,7 +52,7 @@ class ChargeAssignmentService
         $query = Member::query()->active();
 
         if (empty($branches) && empty($memberIds)) {
-            return new Collection();
+            return new Collection;
         }
 
         $query->where(function ($q) use ($branches, $memberIds) {
@@ -91,7 +92,12 @@ class ChargeAssignmentService
         $base = (float) $charge->amount;
         $amounts = [];
 
-        if (! $charge->sibling_discount_applies || ! $charge->type->isQuota()) {
+        // En cobros generales el descuento aplica solo a cuotas; en cobros de evento (campamentos/salidas)
+        // se respeta explícitamente la opción sibling_discount_applies.
+        $discountEligible = $charge->sibling_discount_applies
+            && ($charge->type->isQuota() || $charge->event_id !== null);
+
+        if (! $discountEligible) {
             foreach ($members as $member) {
                 $amounts[$member->id] = $base;
             }
@@ -101,11 +107,13 @@ class ChargeAssignmentService
 
         $discountPercent = (float) Setting::get('finance.sibling_discount_percent', 0);
 
+        $members->loadMissing('families');
+
         /** @var array<int, array<int, Member>> $byFamily */
         $byFamily = [];
 
         foreach ($members as $member) {
-            $family = $member->families()->first();
+            $family = $member->families->first();
 
             if (! $family) {
                 $amounts[$member->id] = $base;

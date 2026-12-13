@@ -207,7 +207,7 @@ function removeChecklistItem(item) {
 
 const showChargeModal = ref(false)
 const defaultChargeType = props.event.type === 'campamento' ? 'campamento' : (props.event.type === 'salida' || props.event.type === 'acampada' ? 'salida' : 'otro')
-const chargeForm = useForm({ title: props.event.title, description: '', amount: '', due_date: '', type: defaultChargeType })
+const chargeForm = useForm({ title: props.event.title, description: '', amount: '', due_date: '', type: defaultChargeType, sibling_discount_applies: false })
 function submitCharge() {
     chargeForm.post(route('events.charges.store', props.event.id), {
         preserveScroll: true,
@@ -621,6 +621,13 @@ function createBudget() {
                 <FormField v-model="chargeForm.amount" type="number" label="Importe (€)" required :error="chargeForm.errors.amount" />
                 <FormField v-model="chargeForm.due_date" type="date" label="Fecha límite de pago" :error="chargeForm.errors.due_date" />
                 <FormField v-model="chargeForm.description" type="textarea" label="Descripción" :error="chargeForm.errors.description" />
+                <FormField
+                    v-model="chargeForm.sibling_discount_applies"
+                    type="checkbox"
+                    placeholder="Aplicar descuento de hermanos"
+                    hint="Aplica el descuento configurado en ajustes a partir del 2.º hermano inscrito de la misma familia."
+                    :error="chargeForm.errors.sibling_discount_applies"
+                />
             </form>
             <template #footer>
                 <button type="button" class="btn-ghost" @click="showChargeModal = false">Cancelar</button>

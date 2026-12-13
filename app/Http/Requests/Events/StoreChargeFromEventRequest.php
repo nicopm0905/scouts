@@ -21,6 +21,7 @@ class StoreChargeFromEventRequest extends FormRequest
             'amount' => ['required', 'numeric', 'min:0'],
             'due_date' => ['nullable', 'date'],
             'type' => ['required', Rule::in(ChargeType::values())],
+            'sibling_discount_applies' => ['sometimes', 'boolean'],
         ];
     }
 }
