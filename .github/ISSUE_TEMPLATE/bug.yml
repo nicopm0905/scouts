@@ -1,0 +1,59 @@
+name: Error / Bug
+description: Reportar un fallo funcional, visual o de permisos en la plataforma.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Prioridad
+      options:
+        - P0 - Seguridad / RGPD / Producción caída
+        - P1 - Bloquea una tarea del día a día
+        - P2 - Molesto pero tiene alternativa
+    validations:
+      required: true
+
+  - type: dropdown
+    id: role
+    attributes:
+      label: Rol con el que ocurre
+      options:
+        - Coordinación (admin)
+        - Secretaría
+        - Tesorería
+        - Intendencia
+        - Responsable de rama
+        - Familia (portal)
+        - Usuario público (sin sesión)
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Pasos para reproducir
+      placeholder: |
+        1. Entrar con rol ...
+        2. Ir a /eventos/...
+        3. Pulsar ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected_actual
+    attributes:
+      label: Comportamiento esperado vs. actual
+      placeholder: |
+        **Esperado:** debería devolver 403 / guardar el cambio...
+        **Actual:** permite descargar el PDF / devuelve error 500...
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: tdd
+    attributes:
+      label: Compromiso TDD
+      options:
+        - label: Reproducir el bug primero con un test Pest en rojo antes de aplicar el fix
+          required: true

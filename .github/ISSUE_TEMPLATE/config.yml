@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Mapa actual de la plataforma (ESTADO.md)
+    url: https://github.com/nicopm0905/scouts/blob/main/docs/ESTADO.md
+    about: Comprueba primero si la funcionalidad ya existe o está parcial antes de abrir una issue.
+  - name: Plan y prioridades (ROADMAP.md)
+    url: https://github.com/nicopm0905/scouts/blob/main/docs/ROADMAP.md
+    about: Criterio de priorización basado en ahorro de tiempo para los responsables voluntarios.

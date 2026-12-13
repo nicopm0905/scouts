@@ -5,7 +5,6 @@ import AppLayout from '@/Layouts/AppLayout.vue'
 import FormField from '@/Components/Shared/FormField.vue'
 import BadgeEstado from '@/Components/Shared/BadgeEstado.vue'
 import BadgeRama from '@/Components/Shared/BadgeRama.vue'
-import WhatsAppCircularModal from '@/Components/Shared/WhatsAppCircularModal.vue'
 import { useToast } from '@/composables/useToast'
 
 const props = defineProps({
@@ -23,7 +22,6 @@ const props = defineProps({
 
 const toast = useToast()
 const activeTab = ref('personal') // 'personal' | 'families' | 'health' | 'consents' | 'leader'
-const showWhatsAppModal = ref(false)
 
 // Formulario de Datos Personales del Miembro
 const personalForm = useForm({

@@ -1,0 +1,87 @@
+name: Mejora / Nueva funcionalidad
+description: Proponer una mejora que ahorre tiempo a los responsables voluntarios, secretaría, tesorería o familias.
+title: "[Feat]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > **Criterio del grupo:** priorizamos lo que **ahorra minutos reales al mes** a los responsables voluntarios. Móvil primero, mínimo de clics y cero doble tecleo.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: ¿Qué tarea repetitiva o fricción resuelve?
+      description: Describe qué hacen hoy los responsables y dónde se pierde tiempo.
+      placeholder: "Ej.: Al preparar una acampada hay que copiar a mano el texto de WhatsApp y buscar los teléfonos de quienes faltan por autorizar."
+    validations:
+      required: true
+
+  - type: dropdown
+    id: module
+    attributes:
+      label: Módulo afectado
+      options:
+        - Miembros y familias
+        - Eventos y salidas
+        - Tesorería (cobros, facturas, presupuestos)
+        - Plan de rama y actividades (MSC)
+        - Secretaría (documentos, actas, memoria)
+        - Inventario
+        - Portal de familias
+        - Web pública
+        - Transversal / Panel de inicio
+    validations:
+      required: true
+
+  - type: dropdown
+    id: impact
+    attributes:
+      label: Ahorro de tiempo estimado
+      options:
+        - Alto (ahorra horas al mes o elimina trabajo muy repetitivo)
+        - Medio (ahorra tiempo en salidas o cierres trimestrales)
+        - Bajo (mejora puntual o de comodidad)
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: roles
+    attributes:
+      label: Roles beneficiados
+      options:
+        - label: Coordinación (admin)
+        - label: Secretaría
+        - label: Tesorería
+        - label: Intendencia
+        - label: Responsables de rama
+        - label: Familias (portal)
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Flujo esperado (móvil primero, <= 2 clics si es frecuente)
+      placeholder: "1. Desde la ficha del evento pulsar '...' -> 2. ..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Criterios de aceptación y casos de test (TDD)
+      description: Qué debe cumplirse para darla por terminada. Estos puntos guiarán los tests Pest antes de implementar.
+      value: |
+        - [ ] Happy path funciona y guarda los datos correctamente
+        - [ ] Validación de entradas inválidas
+        - [ ] Autorización verificada (un responsable de otra rama / rol sin permiso recibe 403)
+        - [ ] UI 100 % en español y usable en móvil (360 px)
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: rgpd
+    attributes:
+      label: Seguridad y RGPD (menores)
+      options:
+        - label: Toca datos sensibles de menores (salud, consentimientos, DNI) — requiere Policy + activitylog
+        - label: Requiere migración aditiva (anotar en CHANGES.md)

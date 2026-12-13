@@ -1,0 +1,38 @@
+name: Arquitectura, Seguridad o Deuda Técnica
+description: Refactorización, seguridad/RGPD, CI/CD, tests, rendimiento o limpieza del repositorio.
+title: "[Tech]: "
+labels: ["tech-debt"]
+body:
+  - type: dropdown
+    id: category
+    attributes:
+      label: Categoría
+      options:
+        - Seguridad / RGPD
+        - Arquitectura / Refactor
+        - CI / CD / Despliegue (Render / Docker)
+        - Testing / TDD
+        - Rendimiento / Consultas SQL
+        - Limpieza / Dependencias / Docs
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Contexto y problema actual
+      description: Indica archivos, controladores o flujos afectados y por qué conviene resolverlo.
+    validations:
+      required: true
+
+  - type: textarea
+    id: scope
+    attributes:
+      label: Plan de acción y definición de hecho
+      value: |
+        - [ ] Tests Pest añadidos o actualizados (sin regresiones)
+        - [ ] `vendor/bin/pint --dirty` en verde
+        - [ ] `npm run build` en verde
+        - [ ] Documentación actualizada (`ESTADO.md` / `CONVENTIONS.md` / `CHANGES.md` si aplica)
+    validations:
+      required: true

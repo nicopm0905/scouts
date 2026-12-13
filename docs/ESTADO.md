@@ -62,7 +62,6 @@ Controladores: `Members/*` · Páginas: `Pages/Members/*` · Rutas: `routes/feat
 | **Exportación censo oficial MSC** | ✅ | `MemberController@censusMsc` (`/members/censo-msc`): sección, cargo, datos identificativos, contacto, titulación y cert. de delitos sexuales del kraal. Columnas a afinar con el fichero real de la federación. |
 | **Firma digital de consentimientos por email** | ✅ | `SignatureController` + flujo público `/publico/firma/{token}` (`Signature`, `SignatureStatus`) |
 | **Autoservicio de la familia: revisión de datos + campaña de inicio de curso** | ✅ | Desde `Portal/Child`, un formulario: datos del scout, ficha médica, contacto de la familia, consentimientos (RGPD/imagen/salidas con texto legal) y renovación de plaza ("¿continúa el curso {año}?"). Crea un `MemberChangeRequest` (columna `payload`, grupos `member`/`health`/`family`/`consents`/`renewal`). Secretaría revisa el antes→después y aprueba/rechaza en **Revisiones de familias** (`/revisiones-familias`, `Members\ChangeRequestController`). Al aprobar: escribe `Member`, `HealthRecord` (si `members.sensitive`), `Family`, `Consent` (`signed_at`=hoy) y, si la familia dijo que NO continúa, `active=false`. Aviso en el dashboard. |
-| Exportación **censo oficial MSC** (formato requerido) | ⬜ | el export actual es genérico |
 
 ### 3.2 Tesorería — ✅ / 🟡
 Controladores: `Finance/*` · Páginas: `Pages/Finance/*`, `Pages/Charges/*`, `Pages/Invoices/*`, `Pages/Budgets/*` · Rutas: `routes/features/finance.php`
@@ -78,7 +77,6 @@ Controladores: `Finance/*` · Páginas: `Pages/Finance/*`, `Pages/Charges/*`, `P
 | Presupuestos (`Budget`, `BudgetItem`, estado) + **presupuesto vs. real** | ✅ | `Budget::summary()` (previsto/real/desvío). El informe económico lista cada presupuesto de evento del periodo con su desvío (+ CSV); `Budgets/Show` muestra el desvío del balance |
 | Informe económico con gráficas (evolución mensual, desglose por categoría) + export | ✅ | `FinanceReportController`, `FinanceReportService`, `Pages/Finance/Report` |
 | Ajustes fiscales (`finance.*` en `Setting`) | ✅ | `SettingsController` |
-| Marcar pagado **en bloque** (varios `ChargeMember` a la vez, en efectivo) | ⬜ | hoy es uno a uno; útil tras una salida — ver ROADMAP Épica D |
 | Pago online / TPV / declarar pago desde el portal | ❌ descartado | El grupo cobra casi todo **en efectivo** (decisión 2026-09-06). No implementar. |
 | Recibo/justificante de pago para la familia | 🟡 | hay PDF de factura; recibo individual solo si alguna familia lo pide |
 
@@ -212,7 +210,8 @@ Controlador: `Reports\AnnualReportController` · Servicio: `AnnualReportService`
 | Correo | ✅ | SMTP Gmail (Workspace del grupo). Recordatorios de pago, avisos de caducidad, firma. `php artisan mail:test`. `MAIL_MAILER=log` para desactivar en local. Correos del framework (reset/verify) sobrescritos en español en `AppServiceProvider::boot()`. |
 | Colas | ✅ | driver `database`; `queue:work` (servicio `queue` en Docker). |
 | Scheduler | ✅ | `routes/console.php`: `charges:send-reminders` (08:00), `alerts:expiry` (08:15). Un cron ejecuta `schedule:run`. |
-| Seguridad | ✅ | middleware `SecurityHeaders` + HSTS en prod; scope Drive reducido a `drive.file`; campos médicos cifrados; `activity_log` con retención 365 días; checklist de producción RGPD art. 9 en el README. |
+| Seguridad | ✅ | middleware `SecurityHeaders` + HSTS en prod; scope Drive reducido a `drive.file`; campos médicos cifrados; `activity_log` con retención 365 días (incluye descargas de PDFs/ZIP de autorizaciones); `BudgetPolicy` + protección financiera en tesorería; checklist de producción RGPD art. 9 en el README. |
+| CI y flujo GitHub | ✅ | `.github/workflows/ci.yml` (Pint, Pest y Vite build en PR/push a `main`), plantillas de Issues YAML (`.github/ISSUE_TEMPLATE/`), plantilla de PR y backlog inicial en `docs/BACKLOG_ISSUES.md`. |
 | Tests | ✅ | ~50 ficheros Pest (SQLite en memoria, `FakeDriveService`). Cada módulo incluye test de autorización cruzada (responsable de otra rama → 403). Comandos: `php artisan test` / `php artisan test tests/Feature/<Mod>`. |
 | i18n | ✅ | `lang/es/*.php` para servidor; texto español directo en plantillas Vue (patrón del proyecto). Páginas de auth/perfil de Breeze ya traducidas. |
 | Despliegue | ✅ | Docker Compose (dev) + guía Forge/VPS en README. `opcache` afinado para Docker/Windows. |
