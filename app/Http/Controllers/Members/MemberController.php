@@ -41,6 +41,7 @@ class MemberController extends Controller
             'branches' => $this->branchOptions(),
             'canManage' => $user->can('create', Member::class),
             'canImport' => $user->can('create', Member::class),
+            'canPromote' => $user->can('promote', Member::class),
         ]);
     }
 

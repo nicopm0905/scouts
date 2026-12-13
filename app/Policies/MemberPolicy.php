@@ -40,4 +40,10 @@ class MemberPolicy
     {
         return $user->can('members.manage') && $this->memberInScope($user, $member);
     }
+
+    /** Paso de rama masivo: reservado a gestión global de miembros (admin y secretaría). */
+    public function promote(User $user): bool
+    {
+        return $user->can('members.manage') && $user->canSeeAllBranches();
+    }
 }

@@ -17,6 +17,7 @@ const props = defineProps({
     branches: { type: Array, default: () => [] },
     canManage: { type: Boolean, default: false },
     canImport: { type: Boolean, default: false },
+    canPromote: { type: Boolean, default: false },
 })
 
 const toast = useToast()
@@ -62,6 +63,7 @@ function destroy(member) {
                 <AppButton :href="route('members.export')" external size="sm" icon="download">Exportar CSV</AppButton>
                 <AppButton :href="route('members.census-msc')" external size="sm" variant="secondary" icon="download">Censo MSC</AppButton>
                 <AppButton v-if="canImport" :href="route('members.import')" size="sm" icon="upload">Importar CSV</AppButton>
+                <AppButton v-if="canPromote" :href="route('members.promotion.index')" size="sm" icon="arrow">Paso de rama</AppButton>
                 <AppButton v-if="canManage" :href="route('members.create')" variant="primary" size="sm" icon="plus">
                     Nuevo miembro
                 </AppButton>

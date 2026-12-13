@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Members\AttendanceController;
+use App\Http\Controllers\Members\BranchPromotionController;
 use App\Http\Controllers\Members\ChangeRequestController;
 use App\Http\Controllers\Members\ConsentController;
 use App\Http\Controllers\Members\FamilyAccountController;
@@ -25,6 +26,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Exportación CSV del censo (antes del resource para que "members/export" no choque con {member}).
     Route::get('members/export', [MemberController::class, 'export'])->name('members.export');
     Route::get('members/censo-msc', [MemberController::class, 'censusMsc'])->name('members.census-msc');
+
+    // Asistente de paso de rama masivo (antes del resource para que "members/paso-rama" no choque con {member}).
+    Route::get('members/paso-rama', [BranchPromotionController::class, 'index'])->name('members.promotion.index');
+    Route::post('members/paso-rama', [BranchPromotionController::class, 'store'])->name('members.promotion.store');
 
     Route::resource('members', MemberController::class);
 
