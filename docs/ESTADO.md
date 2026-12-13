@@ -62,6 +62,7 @@ Controladores: `Members/*` · Páginas: `Pages/Members/*` · Rutas: `routes/feat
 | **Exportación censo oficial MSC** | ✅ | `MemberController@censusMsc` (`/members/censo-msc`): sección, cargo, datos identificativos, contacto, titulación y cert. de delitos sexuales del kraal. Columnas a afinar con el fichero real de la federación. |
 | **Firma digital de consentimientos por email** | ✅ | `SignatureController` + flujo público `/publico/firma/{token}` (`Signature`, `SignatureStatus`) |
 | **Autoservicio de la familia: revisión de datos + campaña de inicio de curso** | ✅ | Desde `Portal/Child`, un formulario: datos del scout, ficha médica, contacto de la familia, consentimientos (RGPD/imagen/salidas con texto legal) y renovación de plaza ("¿continúa el curso {año}?"). Crea un `MemberChangeRequest` (columna `payload`, grupos `member`/`health`/`family`/`consents`/`renewal`). Secretaría revisa el antes→después y aprueba/rechaza en **Revisiones de familias** (`/revisiones-familias`, `Members\ChangeRequestController`). Al aprobar: escribe `Member`, `HealthRecord` (si `members.sensitive`), `Family`, `Consent` (`signed_at`=hoy) y, si la familia dijo que NO continúa, `active=false`. Aviso en el dashboard. |
+| **Asistente de paso de rama masivo por edad** | ✅ | `BranchPromotionController` (`/members/paso-rama`) + `BranchPromotionService` + `Pages/Members/Promote.vue`: calcula propuestas por edad de inicio de curso, permite excepciones manuales, aplica en transacción con `activity_log` y exige `MemberPolicy::promote` (`admin`/`secretaria`). |
 
 ### 3.2 Tesorería — ✅ / 🟡
 Controladores: `Finance/*` · Páginas: `Pages/Finance/*`, `Pages/Charges/*`, `Pages/Invoices/*`, `Pages/Budgets/*` · Rutas: `routes/features/finance.php`
@@ -78,7 +79,7 @@ Controladores: `Finance/*` · Páginas: `Pages/Finance/*`, `Pages/Charges/*`, `P
 | Informe económico con gráficas (evolución mensual, desglose por categoría) + export | ✅ | `FinanceReportController`, `FinanceReportService`, `Pages/Finance/Report` |
 | Ajustes fiscales (`finance.*` en `Setting`) | ✅ | `SettingsController` |
 | Pago online / TPV / declarar pago desde el portal | ❌ descartado | El grupo cobra casi todo **en efectivo** (decisión 2026-09-06). No implementar. |
-| Recibo/justificante de pago para la familia | 🟡 | hay PDF de factura; recibo individual solo si alguna familia lo pide |
+| **Recibo rápido de pago en efectivo (PDF + WhatsApp)** | ✅ | `ChargeMemberController@receipt` (`/cobros/reparto/{chargeMember}/recibo`, `pdf/payment-receipt.blade.php`) + acciones «Recibo PDF» y «Confirmar WhatsApp» en `Charges/Show.vue`; solo pagos `Paid` (`422` en pendientes/exentos) y protegido por `ChargePolicy@view`. |
 
 ### 3.3 Calendario y eventos — ✅ / 🟡
 Controladores: `Events/*` · Páginas: `Pages/Events/*` · Rutas: `routes/features/events.php`
@@ -101,6 +102,7 @@ Controladores: `Events/*` · Páginas: `Pages/Events/*` · Rutas: `routes/featur
 | **Reparto de tareas del kraal para la salida** | ✅ | `EventChecklistItem.assigned_to` + `due_at`; se asigna desde `Events/Show` y las tareas sin cerrar salen en el panel de inicio de esa persona (`DashboardController` prop `tasks`). Sin recordatorios automáticos. |
 | **Hoja médica/dietética consolidada** de los asistentes a la salida | ✅ | `events.pdf.attendees` (`EventPdfController@attendees`): nombre, contacto, alergias/intolerancias/medicación, estado de pago. Enlazada desde el panel "Preparar salida". |
 | **Panel "Preparar salida"** (estado de todos los pasos en `Events/Show`) | ✅ | `EventController@preparationSteps` + sección en `Pages/Events/Show.vue`: 8 pasos con estado ✅/⚠️/⬜, barra de progreso y acción directa (anclas + enlaces). Solo eventos con inscripción y gestor. |
+| **Avisos WhatsApp conectados a datos reales del evento** | ✅ | `WhatsAppCircularModal.vue` integrado en `Events/Show.vue` con datos reales (título, lugar, fechas, importe/vencimiento del primer cobro, `group.short_name`) y filtro «Solo sin autorización entregada» con enlaces `wa.me` sin filtrar `public_url` a roles sin gestión. |
 | Circular genérica a las familias | ❌ aplazado | Hoy no se usa; lo que la familia necesita (la autorización) ya funciona con el enlace público + PDF. Solo si el grupo pide una circular con diseño. |
 
 ### 3.4 Secretaría — ✅

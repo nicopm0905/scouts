@@ -56,12 +56,12 @@ Crea un proyecto Kanban en GitHub (`Projects → New project → Board`) con **5
 
 ### P1 — Alto ahorro de tiempo para los responsables
 
-- [ ] **[Feat] Conectar avisos de WhatsApp a datos reales en `Events/Show` y filtrar pendientes de autorización**
+- [x] **[Feat] Conectar avisos de WhatsApp a datos reales en `Events/Show` y filtrar pendientes de autorización** *(implementado con TDD)*
   - **Módulo:** Eventos · **Tamaño:** M
   - Adaptar `WhatsAppCircularModal.vue` para recibir datos reales del evento (`title`, `location`, fechas, enlace de inscripción, `group.short_name`) en lugar de valores de ejemplo.
   - Integrarlo en `Events/Show.vue` con filtro «Solo sin autorización entregada» para mandar recordatorios por `wa.me` en 1 clic.
 
-- [ ] **[Feat] Asistente de «Paso de rama» masivo al inicio de curso**
+- [x] **[Feat] Asistente de «Paso de rama» masivo al inicio de curso** *(implementado con TDD)*
   - **Módulo:** Miembros · **Tamaño:** M
   - Pantalla de vista previa que sugiere cambios de sección según fecha de nacimiento (Castores → Lobatos → Rangers → Pioneros → Rutas), permitiendo excepciones manuales y aplicando todo en 1 clic con registro en `activitylog`.
 
@@ -77,7 +77,7 @@ Crea un proyecto Kanban en GitHub (`Projects → New project → Board`) con **5
   - **Módulo:** Tesorería · **Tamaño:** S
   - Reemplazar la lógica duplicada en `EventChargeController` por `ChargeAssignmentService` y añadir checkbox «Aplicar descuento de hermanos» al crear el cobro de un campamento.
 
-- [ ] **[Feat] Recibo rápido de pago en efectivo (PDF / confirmación WhatsApp)**
+- [x] **[Feat] Recibo rápido de pago en efectivo (PDF / confirmación WhatsApp)** *(implementado con TDD)*
   - **Módulo:** Tesorería · **Tamaño:** S
   - Botón en cada fila pagada de `Charges/Show` para descargar justificante PDF o enviar confirmación rápida por WhatsApp a la familia.
 
