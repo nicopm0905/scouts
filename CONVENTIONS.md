@@ -91,6 +91,15 @@ tests/
   - `Modal.vue`, `FormField.vue`, `BadgeEstado.vue`, `BadgeRama.vue`, `ConfirmButton.vue`.
   - Nada de emojis como iconos de interfaz: usa `DashIcon`.
   - Toasts: `useToast()` (composable) → `toast.success('Guardado')`. Nada de `alert()`.
+- Web pública (`resources/js/Components/Public/`): además de `ScoutPattern`, `PillarIcon`, `CountUp`
+  y `FaqItem`, la portada editorial (`/portada-nueva`) aporta piezas de animación reutilizables:
+  - `AnimatedHeading.vue` — titular que entra subiendo y desenfocado (900 ms).
+  - `AnimatedText.vue` — párrafo que entra subiendo (700 ms), retardo por defecto 150 ms.
+  - `MaskedImage.vue` — foto que se descubre de abajo arriba con `clip-path` (1100 ms).
+  - `SectionCarousel.vue` — carrusel de las secciones con disco de flechas al pasar el ratón.
+  - `EditorialHeader.vue` — cabecera de píldora oscura con menú a pantalla completa.
+  Todas usan el composable `useReveal()` (`resources/js/composables/useReveal.js`), que respeta
+  `prefers-reduced-motion` y comparte la curva `cubic-bezier(0.22, 1, 0.36, 1)`.
 - **Móvil primero.** Tailwind, breakpoints `sm/md/lg`. Acciones frecuentes ≤ 2 clics.
 - Nada de páginas de confirmación innecesarias: usar toast + deshacer donde aplique.
 - Formularios con `useForm` de Inertia. Errores de validación vienen del backend.

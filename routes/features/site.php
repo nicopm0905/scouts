@@ -10,3 +10,11 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', HomeController::class)->name('home');
+
+// Borrador de la portada con el tratamiento editorial. No indexable; se
+// mantiene aparte hasta decidir si sustituye a la portada actual.
+Route::get('/portada-nueva', [HomeController::class, 'preview'])->name('home.preview');
+
+// Borrador híbrido: estética editorial sobre la estructura de la portada
+// actual. También fuera del índice mientras se decide.
+Route::get('/portada-hibrida', [HomeController::class, 'hybrid'])->name('home.hybrid');

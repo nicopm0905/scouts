@@ -24,11 +24,41 @@ class HomeController extends Controller
 
     public function __invoke(): Response
     {
-        return Inertia::render('Public/Home', [
+        return Inertia::render('Public/Home', $this->payload());
+    }
+
+    /**
+     * Borrador de portada con el tratamiento editorial (mismo contenido, otra
+     * piel). Vive en '/portada-nueva' para poder compararla con la portada en
+     * producción sin sustituirla.
+     */
+    public function preview(): Response
+    {
+        return Inertia::render('Public/HomeAlt', $this->payload());
+    }
+
+    /**
+     * Borrador híbrido: la estética editorial pero con las cinco secciones
+     * visibles a la vez y el rojo de marca en las llamadas a la acción.
+     * Vive en '/portada-hibrida'.
+     */
+    public function hybrid(): Response
+    {
+        return Inertia::render('Public/HomeHybrid', $this->payload());
+    }
+
+    /**
+     * Datos que comparten las portadas.
+     *
+     * @return array<string, mixed>
+     */
+    private function payload(): array
+    {
+        return [
             'group' => $this->groupContent(),
             'gallery' => $this->galleryPreview(),
             'milestones' => $this->milestones(),
-        ]);
+        ];
     }
 
     /**

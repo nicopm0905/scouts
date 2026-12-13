@@ -163,6 +163,8 @@ Controlador: `Public/HomeController` · Layout: `PublicLayout.vue` · Config: `c
 | SEO + JSON-LD (`Organization` / `LocalBusiness`) | ✅ | en `app.blade.php` |
 | Capa de movimiento (cabecera que se contrae, `v-reveal`, contadores, acordeón FAQ) | ✅ | respeta `prefers-reduced-motion` |
 | Fotos en `public/images/landing/` con fallback ilustrado | ✅ | valida firma de fichero (ignora HEIC) |
+| Borrador de portada editorial `/portada-nueva` | ✅ | mismo contenido y fotos, estética editorial (hero a sangre, carrusel de secciones, rejilla de pilares); `HomeController::preview` → `Pages/Public/HomeAlt.vue`; `noindex`, no sustituye a `/` |
+| Borrador híbrido `/portada-hibrida` | ✅ | estética editorial sobre la estructura de la portada actual: cinco secciones visibles a la vez con su color de rama y rojo de marca en las acciones; `HomeController::hybrid` → `Pages/Public/HomeHybrid.vue`; `noindex` |
 
 ### 3.9 Portal de familias — 🟡
 Controladores: `Portal/*` · Páginas: `Pages/Portal/*` · Layout: `PortalLayout.vue` · Rutas: `routes/features/portal.php` (prefijo `/portal`, `role:familia`)
