@@ -8,13 +8,18 @@ use App\Http\Controllers\Controller;
 use App\Models\Budget;
 use App\Models\Invoice;
 use Carbon\Carbon;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class TreasuryDashboardController extends Controller
 {
+    use AuthorizesRequests;
+
     public function index(Request $request)
     {
+        $this->authorize('finance.reports');
+
         // 1. Facturas entregadas vs pendientes
         $invoices = Invoice::with('budgetItem')->get();
         $pendingInvoicesCount = $invoices->where('status', InvoiceStatus::Draft)->count();

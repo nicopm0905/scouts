@@ -7,14 +7,19 @@ use App\Http\Controllers\Controller;
 use App\Models\Budget;
 use App\Models\BudgetItem;
 use App\Models\Event;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
 class BudgetController extends Controller
 {
+    use AuthorizesRequests;
+
     public function show(Budget $budget)
     {
+        $this->authorize('view', $budget);
+
         $budget->load('items.invoices');
 
         return Inertia::render('Budgets/Show', [
@@ -25,6 +30,8 @@ class BudgetController extends Controller
 
     public function store(Request $request)
     {
+        $this->authorize('create', Budget::class);
+
         $validated = $request->validate([
             'event_id' => 'required|exists:events,id',
         ]);
@@ -44,6 +51,8 @@ class BudgetController extends Controller
 
     public function update(Request $request, Budget $budget)
     {
+        $this->authorize('update', $budget);
+
         $validated = $request->validate([
             'status' => ['required', Rule::in(BudgetStatus::values())],
         ]);
@@ -55,6 +64,8 @@ class BudgetController extends Controller
 
     public function storeItem(Request $request, Budget $budget)
     {
+        $this->authorize('update', $budget);
+
         $validated = $request->validate([
             'description' => 'required|string|max:255',
             'type' => 'required|in:income,expense',
@@ -68,6 +79,8 @@ class BudgetController extends Controller
 
     public function updateItem(Request $request, BudgetItem $budgetItem)
     {
+        $this->authorize('update', $budgetItem->budget);
+
         $validated = $request->validate([
             'description' => 'required|string|max:255',
             'amount' => 'required|numeric|min:0',
@@ -80,6 +93,8 @@ class BudgetController extends Controller
 
     public function destroyItem(BudgetItem $budgetItem)
     {
+        $this->authorize('update', $budgetItem->budget);
+
         if ($budgetItem->invoices()->exists()) {
             return back()->with('error', 'No se puede borrar porque tiene facturas asociadas.');
         }

@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use App\Models\Activity;
 use App\Models\Album;
 use App\Models\BranchPlan;
+use App\Models\Budget;
 use App\Models\Charge;
 use App\Models\Document;
 use App\Models\Event;
@@ -18,6 +19,7 @@ use App\Models\User;
 use App\Policies\ActivityPolicy;
 use App\Policies\AlbumPolicy;
 use App\Policies\BranchPlanPolicy;
+use App\Policies\BudgetPolicy;
 use App\Policies\ChargePolicy;
 use App\Policies\DocumentPolicy;
 use App\Policies\EventPolicy;
@@ -34,6 +36,7 @@ class AuthServiceProvider extends ServiceProvider
 {
     protected $policies = [
         Member::class => MemberPolicy::class,
+        Budget::class => BudgetPolicy::class,
         Charge::class => ChargePolicy::class,
         Invoice::class => InvoicePolicy::class,
         Event::class => EventPolicy::class,

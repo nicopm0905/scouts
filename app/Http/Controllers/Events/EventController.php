@@ -104,6 +104,8 @@ class EventController extends Controller
 
     public function show(Request $request, Event $event): Response
     {
+        $this->authorize('view', $event);
+
         if ($event->requiresEnrollment()) {
             $this->autoEnrollMembers($event);
         }
@@ -145,12 +147,17 @@ class EventController extends Controller
             ? app(CampRatioValidator::class)->validate($event)->toArray()
             : null;
 
-        $allMembers = Member::query()->active()->orderBy('first_name')->get()->map(fn (Member $m) => [
-            'id' => $m->id,
-            'full_name' => $m->full_name,
-            'role' => $m->role->value,
-            'role_label' => $m->role->label(),
-        ]);
+        $allMembers = Member::query()
+            ->visibleTo($request->user())
+            ->active()
+            ->orderBy('first_name')
+            ->get()
+            ->map(fn (Member $m) => [
+                'id' => $m->id,
+                'full_name' => $m->full_name,
+                'role' => $m->role->value,
+                'role_label' => $m->role->label(),
+            ]);
 
         return Inertia::render('Events/Show', [
             'event' => $this->eventDetail($event),

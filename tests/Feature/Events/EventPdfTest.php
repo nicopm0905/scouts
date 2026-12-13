@@ -100,3 +100,98 @@ it('una familia recibe 403 en la circular (contiene tokens de inscripción)', fu
 
     $this->actingAs($user)->get(route('events.pdf.circular', $event))->assertForbidden();
 });
+
+it('tesoreria e intendencia reciben 403 en el listado de asistentes con datos médicos', function (string $role) {
+    $user = userWithRole($role);
+    $event = Event::factory()->camp()->create(['branches' => [MemberRole::Pionero->value]]);
+
+    $this->actingAs($user)->get(route('events.pdf.attendees', $event))->assertForbidden();
+})->with(['tesoreria', 'intendencia']);
+
+it('bloquea la descarga de autorización individual a roles sin permiso sobre datos médicos del evento', function (string $role, ?array $branches) {
+    $user = userWithRole($role, $branches);
+    $event = Event::factory()->camp()->create(['branches' => [MemberRole::Pionero->value]]);
+    $member = Member::factory()->branch(MemberRole::Pionero)->create();
+    $enrollment = $event->enrollments()->create([
+        'member_id' => $member->id,
+        'enrolled' => true,
+        'public_token' => Str::random(40),
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('events.pdf.authorization', [$event, $enrollment]))
+        ->assertForbidden();
+})->with([
+    'responsable de otra rama' => ['responsable', [MemberRole::Lobato->value]],
+    'tesorería' => ['tesoreria', null],
+    'intendencia' => ['intendencia', null],
+    'familia' => ['familia', null],
+]);
+
+it('permite la autorización individual a secretaría y responsable de la rama y lo registra en activity_log', function (string $role, ?array $branches) {
+    $user = userWithRole($role, $branches);
+    $event = Event::factory()->camp()->create(['branches' => [MemberRole::Pionero->value]]);
+    $member = Member::factory()->branch(MemberRole::Pionero)->create();
+    $enrollment = $event->enrollments()->create([
+        'member_id' => $member->id,
+        'enrolled' => true,
+        'public_token' => Str::random(40),
+    ]);
+
+    $response = $this->actingAs($user)
+        ->get(route('events.pdf.authorization', [$event, $enrollment]));
+
+    $response->assertOk();
+    expect($response->headers->get('content-type'))->toContain('application/pdf');
+
+    $this->assertDatabaseHas('activity_log', [
+        'causer_id' => $user->id,
+        'subject_id' => $member->id,
+        'subject_type' => Member::class,
+    ]);
+})->with([
+    'secretaría' => ['secretaria', null],
+    'responsable de la rama' => ['responsable', [MemberRole::Pionero->value]],
+]);
+
+it('bloquea la descarga del ZIP de autorizaciones a roles sin permiso sobre datos médicos del evento', function (string $role, ?array $branches) {
+    $user = userWithRole($role, $branches);
+    $event = Event::factory()->camp()->create(['branches' => [MemberRole::Pionero->value]]);
+    $member = Member::factory()->branch(MemberRole::Pionero)->create();
+    $event->enrollments()->create([
+        'member_id' => $member->id,
+        'enrolled' => true,
+        'public_token' => Str::random(40),
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('events.pdf.zip', $event))
+        ->assertForbidden();
+})->with([
+    'responsable de otra rama' => ['responsable', [MemberRole::Lobato->value]],
+    'tesorería' => ['tesoreria', null],
+    'intendencia' => ['intendencia', null],
+    'familia' => ['familia', null],
+]);
+
+it('permite el ZIP de autorizaciones a secretaría y responsable de la rama y lo registra en activity_log', function () {
+    $user = userWithRole('responsable', [MemberRole::Pionero->value]);
+    $event = Event::factory()->camp()->create(['branches' => [MemberRole::Pionero->value]]);
+    $member = Member::factory()->branch(MemberRole::Pionero)->create();
+    $event->enrollments()->create([
+        'member_id' => $member->id,
+        'enrolled' => true,
+        'public_token' => Str::random(40),
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('events.pdf.zip', $event))
+        ->assertOk();
+
+    $this->assertDatabaseHas('activity_log', [
+        'causer_id' => $user->id,
+        'subject_id' => $event->id,
+        'subject_type' => Event::class,
+        'description' => 'Descarga del ZIP de autorizaciones (incluye datos médicos)',
+    ]);
+});

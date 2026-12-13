@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Events;
 
 use App\Enums\ChargeStatus;
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\ChargeMember;
 use App\Models\Event;
@@ -101,10 +102,19 @@ class EventPdfController extends Controller
     /** Documento oficial de Autorización individual (Asidonia-Jerez). */
     public function authorization(Request $request, Event $event, EventMember $enrollment): Response
     {
+        $this->authorize('view', $event);
         abort_unless($enrollment->event_id === $event->id, 404);
+        abort_unless($this->canSeeAttendeeHealthData($request->user(), $event), 403);
 
         $member = $enrollment->member;
         $member?->load(['healthRecord', 'families']);
+
+        if ($member) {
+            activity()
+                ->causedBy($request->user())
+                ->performedOn($member)
+                ->log('Descarga del PDF de autorización individual (incluye datos médicos)');
+        }
 
         $family = $member?->families?->first();
         $healthRecord = $member?->healthRecord;
@@ -137,6 +147,12 @@ class EventPdfController extends Controller
     public function downloadZip(Request $request, Event $event): Response
     {
         $this->authorize('view', $event);
+        abort_unless($this->canSeeAttendeeHealthData($request->user(), $event), 403);
+
+        activity()
+            ->causedBy($request->user())
+            ->performedOn($event)
+            ->log('Descarga del ZIP de autorizaciones (incluye datos médicos)');
 
         $enrollments = $event->enrollments()
             ->where(function ($q) {
@@ -199,14 +215,18 @@ class EventPdfController extends Controller
     }
 
     /**
-     * ¿Puede el usuario ver los datos médicos del listado de asistentes?
-     * Sí si tiene members.sensitive (secretaría/admin) o si es un usuario
-     * con ámbito de rama (responsable) sobre alguna rama del evento.
+     * ¿Puede el usuario ver los datos médicos de los asistentes a un evento?
+     * Solo quien tiene members.sensitive (admin/secretaría) o un responsable
+     * con ámbito sobre alguna rama del evento (nunca tesorería ni intendencia).
      */
     private function canSeeAttendeeHealthData(User $user, Event $event): bool
     {
-        if ($user->can('members.sensitive') || $user->canSeeAllBranches()) {
+        if ($user->can('members.sensitive')) {
             return true;
+        }
+
+        if (! $user->hasRole(UserRole::Responsable->value)) {
+            return false;
         }
 
         return (bool) array_intersect($event->branches ?? [], $user->branches ?? []);

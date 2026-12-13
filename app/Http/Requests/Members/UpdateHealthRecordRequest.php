@@ -19,7 +19,7 @@ class UpdateHealthRecordRequest extends FormRequest
             'medication' => ['nullable', 'string'],
             'observations' => ['nullable', 'string'],
             'health_card_number' => ['nullable', 'string', 'max:50'],
-            'attachment' => ['nullable', 'file', 'max:10240'],
+            'attachment' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:10240'],
         ];
     }
 }

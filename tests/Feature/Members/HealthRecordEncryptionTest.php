@@ -2,6 +2,7 @@
 
 use App\Models\HealthRecord;
 use App\Models\Member;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Spatie\Activitylog\Models\Activity;
@@ -100,4 +101,28 @@ it('el comando health:encrypt-existing cifra valores en claro y es idempotente',
     $fresh = HealthRecord::find($id);
     expect($fresh->allergies)->toBe('Gluten')
         ->and($fresh->health_card_number)->toBe('AN0000000001');
+});
+
+it('rechaza adjuntos de ficha sanitaria con extensiones no permitidas y acepta PDF', function () {
+    $user = userWithRole('secretaria');
+    $member = Member::factory()->create();
+
+    $badFile = UploadedFile::fake()->create('script.php', 10, 'application/x-httpd-php');
+
+    $this->actingAs($user)
+        ->put(route('members.health-record.update', $member), [
+            'allergies' => 'Ninguna',
+            'attachment' => $badFile,
+        ])
+        ->assertSessionHasErrors('attachment');
+
+    $pdfFile = UploadedFile::fake()->create('informe.pdf', 100, 'application/pdf');
+
+    $this->actingAs($user)
+        ->put(route('members.health-record.update', $member), [
+            'allergies' => 'Ninguna',
+            'attachment' => $pdfFile,
+        ])
+        ->assertSessionHasNoErrors()
+        ->assertRedirect();
 });
