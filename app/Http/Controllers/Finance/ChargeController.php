@@ -74,7 +74,7 @@ class ChargeController extends Controller
     {
         $this->authorize('view', $charge);
 
-        $charge->load(['assignments.member']);
+        $charge->load(['assignments.member.families']);
 
         return Inertia::render('Charges/Show', [
             'charge' => [
@@ -92,12 +92,15 @@ class ChargeController extends Controller
                 'member_id' => $a->member_id,
                 'member_name' => $a->member->full_name,
                 'branch' => $a->member->role->label(),
+                'phone' => $a->member->families->first(fn ($f) => filled($f->contact_phone))?->contact_phone
+                    ?: ($a->member->phone ?: null),
                 'amount' => (float) $a->amount,
                 'status' => $a->status->value,
                 'status_label' => $a->status->label(),
                 'status_color' => $a->status->badgeColor(),
                 'paid_at' => $a->paid_at?->toDateString(),
                 'payment_method' => $a->payment_method?->value,
+                'payment_method_label' => $a->payment_method?->label(),
                 'reminded' => $a->reminder_sent_at !== null,
             ]),
             'summary' => [

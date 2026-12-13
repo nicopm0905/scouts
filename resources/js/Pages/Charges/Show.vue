@@ -1,13 +1,13 @@
 <script setup>
 import { ref, computed } from 'vue'
-import { Head, Link, useForm, router } from '@inertiajs/vue3'
+import { Head, Link, useForm, usePage, router } from '@inertiajs/vue3'
 import AppLayout from '@/Layouts/AppLayout.vue'
 import PageHeader from '@/Components/Shared/PageHeader.vue'
 import DataTable from '@/Components/Shared/DataTable.vue'
 import Modal from '@/Components/Shared/Modal.vue'
 import BadgeEstado from '@/Components/Shared/BadgeEstado.vue'
+import DashIcon from '@/Components/Shared/DashIcon.vue'
 import { useToast } from '@/composables/useToast'
-import { useAuth } from '@/composables/useAuth'
 
 const props = defineProps({
     charge: { type: Object, required: true },
@@ -17,8 +17,16 @@ const props = defineProps({
     can: { type: Object, default: () => ({}) },
 })
 
+const page = usePage()
+const groupShortName = computed(() => page.props.group?.short_name || 'Grupo Scout')
+
 const toast = useToast()
 const eur = (n) => Number(n ?? 0).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'
+function formatDateEs(isoDate) {
+    if (!isoDate) return ''
+    const [y, m, d] = String(isoDate).split('-')
+    return y && m && d ? `${d}/${m}/${y}` : isoDate
+}
 
 const statusFilter = ref('all')
 const filtered = computed(() =>
@@ -75,12 +83,24 @@ function remind() {
         onSuccess: () => toast.success('Recordatorios enviados a los pendientes.'),
     })
 }
-function whatsAppPaymentReminder(row) {
-    if (!row.phone) return '#'
-    const cleanPhone = row.phone.replace(/\D/g, '')
+function buildWhatsAppUrl(phone, text) {
+    if (!phone) return '#'
+    const cleanPhone = String(phone).replace(/\D/g, '')
+    if (!cleanPhone) return '#'
     const fullPhone = cleanPhone.length === 9 ? `34${cleanPhone}` : cleanPhone
-    const text = `⚜️ *SCOUTS DE SAN JOSÉ* ⚜️\n💶 *RECORDATORIO DE PAGO*\n\nHola! Te escribimos de Scouts de San José para recordarte que está pendiente el pago de *${props.charge.title}* por importe de *${eur(row.amount)}* de *${row.member_name}*.\n\nPor favor, avísanos cuando lo realices. ¡Muchas gracias! ⚜️`
     return `https://wa.me/${fullPhone}?text=${encodeURIComponent(text)}`
+}
+function whatsAppPaymentReminder(row) {
+    const group = groupShortName.value
+    const text = `⚜️ *${group.toUpperCase()}* ⚜️\n💶 *RECORDATORIO DE PAGO*\n\n¡Hola! Te escribimos de ${group} para recordarte que está pendiente el pago de *${props.charge.title}* por importe de *${eur(row.amount)}* de *${row.member_name}*.\n\nPor favor, avísanos cuando lo realices. ¡Muchas gracias! ⚜️`
+    return buildWhatsAppUrl(row.phone, text)
+}
+function whatsAppPaymentConfirmation(row) {
+    const group = groupShortName.value
+    const methodPart = row.payment_method_label ? ` (${row.payment_method_label})` : ''
+    const datePart = row.paid_at ? ` el *${formatDateEs(row.paid_at)}*` : ''
+    const text = `⚜️ *${group.toUpperCase()}* ⚜️\n✅ *CONFIRMACIÓN DE PAGO*\n\n¡Hola! Te confirmamos desde ${group} que hemos recibido el pago de *${props.charge.title}* de *${row.member_name}* por importe de *${eur(row.amount)}*${methodPart}${datePart}.\n\n¡Muchas gracias! ⚜️`
+    return buildWhatsAppUrl(row.phone, text)
 }
 </script>
 
@@ -156,12 +176,39 @@ function whatsAppPaymentReminder(row) {
                 <BadgeEstado :label="row.status_label" :color="row.status_color" />
             </template>
             <template #actions="{ row }">
-                <div class="flex items-center justify-end gap-2">
+                <div class="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
                     <label v-if="can.manage && row.status === 'pending'" class="flex items-center" :title="`Seleccionar a ${row.member_name} para cobro en bloque`">
                         <input type="checkbox" :value="row.id" v-model="selected" class="rounded border-ink-300 text-emerald-600 focus:ring-emerald-500" />
                     </label>
-                    <a v-if="row.phone && row.status !== 'paid'" :href="whatsAppPaymentReminder(row)" target="_blank" class="rounded-lg bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-800 hover:bg-emerald-200 transition">
-                        💬 Recordatorio
+                    <a
+                        v-if="row.status === 'paid'"
+                        :href="route('charges.members.receipt', row.id)"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex items-center gap-1 rounded-lg border border-ink-200 bg-white px-2.5 py-1 text-xs font-semibold text-ink-700 hover:bg-ink-50 transition"
+                    >
+                        <DashIcon name="receipt" class="h-3.5 w-3.5 text-brand-600" />
+                        <span>Recibo PDF</span>
+                    </a>
+                    <a
+                        v-if="row.status === 'paid' && row.phone"
+                        :href="whatsAppPaymentConfirmation(row)"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex items-center gap-1 rounded-lg bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-200 transition"
+                    >
+                        <DashIcon name="check" class="h-3.5 w-3.5" />
+                        <span>Confirmar WhatsApp</span>
+                    </a>
+                    <a
+                        v-if="row.phone && row.status !== 'paid'"
+                        :href="whatsAppPaymentReminder(row)"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex items-center gap-1 rounded-lg bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-200 transition"
+                    >
+                        <DashIcon name="phone" class="h-3.5 w-3.5" />
+                        <span>Recordatorio</span>
                     </a>
                     <Link :href="route('charges.members.history', row.member_id)" class="text-sm text-ink-500 hover:underline">Historial</Link>
                     <button v-if="can.manage && row.status !== 'paid'" class="btn-primary btn-sm" @click="openPay(row)">Marcar pagado</button>

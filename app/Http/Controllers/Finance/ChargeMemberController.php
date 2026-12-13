@@ -2,15 +2,20 @@
 
 namespace App\Http\Controllers\Finance;
 
+use App\Enums\ChargeStatus;
 use App\Enums\PaymentMethod;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Finance\MarkChargeMemberPaidRequest;
 use App\Models\Charge;
 use App\Models\ChargeMember;
 use App\Models\Member;
+use App\Models\Setting;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -26,6 +31,50 @@ class ChargeMemberController extends Controller
         $chargeMember->markPaid(PaymentMethod::from($request->validated('payment_method')));
 
         return back()->with('success', 'Pago registrado.');
+    }
+
+    /** Genera y devuelve en PDF el recibo de un pago ya registrado. */
+    public function receipt(ChargeMember $chargeMember): HttpResponse
+    {
+        $chargeMember->loadMissing(['charge', 'member.families']);
+
+        $this->authorize('view', $chargeMember->charge);
+
+        abort_unless(
+            $chargeMember->status === ChargeStatus::Paid,
+            422,
+            'Solo se puede emitir recibo de pagos ya registrados.'
+        );
+
+        $group = [
+            'name' => Setting::get('finance.group_name') ?: config('group.name'),
+            'short_name' => config('group.short_name'),
+            'federation' => config('group.federation'),
+            'tax_id' => Setting::get('finance.group_tax_id'),
+            'address' => Setting::get('finance.group_address') ?: config('group.contact.address'),
+            'postal_code' => Setting::get('finance.group_postal_code') ?: config('group.contact.postal_code'),
+            'city' => Setting::get('finance.group_city') ?: config('group.contact.locality'),
+            'email' => Setting::get('finance.group_email') ?: config('group.contact.email'),
+            'phone' => Setting::get('finance.group_phone') ?: config('group.contact.phone'),
+        ];
+
+        $receiptNumber = sprintf(
+            'REC-%s-%05d',
+            ($chargeMember->paid_at ?? now())->format('Y'),
+            $chargeMember->id
+        );
+
+        $pdf = Pdf::loadView('pdf.payment-receipt', [
+            'assignment' => $chargeMember,
+            'charge' => $chargeMember->charge,
+            'member' => $chargeMember->member,
+            'group' => $group,
+            'receiptNumber' => $receiptNumber,
+        ])->setPaper('a4', 'portrait');
+
+        $slug = Str::slug($chargeMember->member->full_name);
+
+        return $pdf->stream("recibo-{$chargeMember->id}-{$slug}.pdf");
     }
 
     /** Historial de cobros de un miembro concreto (para la vista de control). */

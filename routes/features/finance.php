@@ -26,6 +26,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::post('/cobros/reparto/{chargeMember}/marcar-pagado', [ChargeMemberController::class, 'markPaid'])
         ->name('charges.members.mark-paid');
+    Route::get('/cobros/reparto/{chargeMember}/recibo', [ChargeMemberController::class, 'receipt'])
+        ->name('charges.members.receipt');
     Route::get('/cobros/miembros/{member}/historial', [ChargeMemberController::class, 'history'])
         ->name('charges.members.history');
 
