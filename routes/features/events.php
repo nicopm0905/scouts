@@ -3,6 +3,7 @@
 use App\Http\Controllers\Events\EventChargeController;
 use App\Http\Controllers\Events\EventChecklistController;
 use App\Http\Controllers\Events\EventController;
+use App\Http\Controllers\Events\EventDuplicateController;
 use App\Http\Controllers\Events\EventEnrollmentController;
 use App\Http\Controllers\Events\EventMedicalSheetController;
 use App\Http\Controllers\Events\EventPdfController;
@@ -23,6 +24,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/eventos/{event}/editar', [EventController::class, 'edit'])->name('events.edit');
     Route::put('/eventos/{event}', [EventController::class, 'update'])->name('events.update');
     Route::delete('/eventos/{event}', [EventController::class, 'destroy'])->name('events.destroy');
+    Route::post('/eventos/{event}/duplicar', EventDuplicateController::class)->name('events.duplicate');
 
     Route::post('/eventos/ical/regenerar', [EventController::class, 'regenerateIcalToken'])->name('events.ical.regenerate');
 

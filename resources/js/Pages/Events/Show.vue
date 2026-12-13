@@ -11,6 +11,7 @@ import Modal from '@/Components/Shared/Modal.vue'
 import FormField from '@/Components/Shared/FormField.vue'
 import WhatsAppCircularModal from '@/Components/Shared/WhatsAppCircularModal.vue'
 import MedicalSheetModal from '@/Components/Events/MedicalSheetModal.vue'
+import DuplicateEventModal from '@/Components/Events/DuplicateEventModal.vue'
 import { useToast } from '@/composables/useToast'
 import { ArrowLeft, Coins, Euro, Edit, Trash2, Tent, Users, FileText, UserPlus, MessageCircle, FileDown, Copy, X, FolderArchive, CheckCircle2, AlertTriangle, Circle, ChevronRight, ChevronDown, Box, HeartPulse } from 'lucide-vue-next'
 
@@ -47,6 +48,7 @@ const isPreparationOpen = ref(true)
 const showExceptionalModal = ref(false)
 const showWhatsAppModal = ref(false)
 const showMedicalSheetModal = ref(false)
+const showDuplicateModal = ref(false)
 const selectedMemberId = ref('')
 
 const firstCharge = computed(() => props.charges?.[0] ?? null)
@@ -237,6 +239,7 @@ function createBudget() {
                 <Link v-if="event.budget_id" :href="route('budgets.show', event.budget_id)" class="btn-secondary btn-sm group"><Coins class="mr-1.5 h-4 w-4 text-amber-500 group-hover:text-amber-600 transition" /> Presupuesto</Link>
                 <button v-else-if="can.update" @click="createBudget" class="btn-secondary btn-sm group"><Coins class="mr-1.5 h-4 w-4 text-amber-500 group-hover:text-amber-600 transition" /> Crear Presupuesto</button>
                 <Link v-if="charges.length > 0" :href="route('charges.show', charges[0].id)" class="btn-secondary btn-sm group"><Euro class="mr-1.5 h-4 w-4 text-emerald-500 group-hover:text-emerald-600 transition" /> Ver Cobro</Link>
+                <button v-if="can.update" type="button" class="btn-secondary btn-sm group" @click="showDuplicateModal = true"><Copy class="mr-1.5 h-4 w-4 text-slate-500 group-hover:text-slate-700 transition" /> Duplicar</button>
                 <Link v-if="can.update" :href="route('events.edit', event.id)" class="btn-secondary btn-sm group"><Edit class="mr-1.5 h-4 w-4 text-slate-500 group-hover:text-slate-700 transition" /> Editar</Link>
                 <ConfirmButton v-if="can.delete" title="Eliminar evento"
                     message="¿Seguro que quieres eliminar este evento? Esta acción no se puede deshacer." confirm-label="Eliminar"
@@ -727,6 +730,13 @@ function createBudget() {
             :show="showMedicalSheetModal"
             :event="event"
             @close="showMedicalSheetModal = false"
+        />
+
+        <DuplicateEventModal
+            v-if="can.update"
+            :show="showDuplicateModal"
+            :event="event"
+            @close="showDuplicateModal = false"
         />
     </AppLayout>
 </template>
