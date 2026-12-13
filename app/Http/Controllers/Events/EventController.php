@@ -125,23 +125,29 @@ class EventController extends Controller
             ->get()
             ->sortBy(fn (EventMember $em) => $em->member?->full_name)
             ->values()
-            ->map(fn (EventMember $em) => [
-                'id' => $em->id,
-                'member_id' => $em->member_id,
-                'member_name' => $em->member?->full_name,
-                'role' => $em->member?->role?->value,
-                'role_label' => $em->member?->role?->label(),
-                'phone' => $em->member?->phone,
-                'family_phone' => $em->member?->families->first()?->contact_phone,
-                'family_name' => $em->member?->families->first()?->name,
-                'enrolled' => $em->enrolled,
-                'confirmed_at' => $em->confirmed_at?->toIso8601String(),
-                'has_authorization' => $em->hasAuthorization(),
-                'notes' => $em->notes,
-                ...($canUpdate
-                    ? ['public_url' => URL::route('public.enrollment.show', ['token' => $em->public_token])]
-                    : []),
-            ]);
+            ->map(function (EventMember $em) use ($canUpdate) {
+                $families = $em->member?->families ?? collect();
+                $primaryFamily = $families->first(fn ($family) => filled($family->contact_phone))
+                    ?? $families->first();
+
+                return [
+                    'id' => $em->id,
+                    'member_id' => $em->member_id,
+                    'member_name' => $em->member?->full_name,
+                    'role' => $em->member?->role?->value,
+                    'role_label' => $em->member?->role?->label(),
+                    'phone' => $em->member?->phone,
+                    'family_phone' => $em->contact_phone ?: $primaryFamily?->contact_phone,
+                    'family_name' => $em->family_name ?: $primaryFamily?->name,
+                    'enrolled' => $em->enrolled,
+                    'confirmed_at' => $em->confirmed_at?->toIso8601String(),
+                    'has_authorization' => $em->hasAuthorization(),
+                    'notes' => $em->notes,
+                    ...($canUpdate
+                        ? ['public_url' => URL::route('public.enrollment.show', ['token' => $em->public_token])]
+                        : []),
+                ];
+            });
 
         $campRatio = $event->requiresEnrollment()
             ? app(CampRatioValidator::class)->validate($event)->toArray()
@@ -179,7 +185,17 @@ class EventController extends Controller
                     ->map(fn (User $u) => ['id' => $u->id, 'name' => $u->name])
                     ->values()
                 : [],
-            'charges' => $event->charges()->latest()->get(['id', 'title', 'amount', 'due_date', 'type']),
+            'charges' => $event->charges()
+                ->orderBy('id')
+                ->get(['id', 'title', 'amount', 'due_date', 'type'])
+                ->map(fn ($charge) => [
+                    'id' => $charge->id,
+                    'title' => $charge->title,
+                    'amount' => $charge->amount,
+                    'due_date' => $charge->due_date?->toDateString(),
+                    'type' => $charge->type?->value,
+                ])
+                ->values(),
             'activities' => $event->activities->map(fn (Activity $a) => $this->activityRow($a)),
             // Para el botón "Enlazar actividad" de la ficha del evento.
             'availableActivities' => $canUpdate ? $this->linkableActivities($event) : [],

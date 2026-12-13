@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed } from 'vue'
-import { Head, Link, router, useForm } from '@inertiajs/vue3'
+import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3'
 import AppLayout from '@/Layouts/AppLayout.vue'
 import BadgeRama from '@/Components/Shared/BadgeRama.vue'
 import DashIcon from '@/Components/Shared/DashIcon.vue'
@@ -9,6 +9,7 @@ import BadgeEstado from '@/Components/Shared/BadgeEstado.vue'
 import ConfirmButton from '@/Components/Shared/ConfirmButton.vue'
 import Modal from '@/Components/Shared/Modal.vue'
 import FormField from '@/Components/Shared/FormField.vue'
+import WhatsAppCircularModal from '@/Components/Shared/WhatsAppCircularModal.vue'
 import { useToast } from '@/composables/useToast'
 import { ArrowLeft, Coins, Euro, Edit, Trash2, Tent, Users, FileText, UserPlus, MessageCircle, FileDown, Copy, X, FolderArchive, CheckCircle2, AlertTriangle, Circle, ChevronRight, ChevronDown, Box } from 'lucide-vue-next'
 
@@ -37,10 +38,18 @@ function scrollToAnchor(id) {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
+const page = usePage()
+const groupShortName = computed(() => page.props.group?.short_name || 'Grupo Scout')
+
 const toast = useToast()
 const isPreparationOpen = ref(true)
 const showExceptionalModal = ref(false)
+const showWhatsAppModal = ref(false)
 const selectedMemberId = ref('')
+
+const firstCharge = computed(() => props.charges?.[0] ?? null)
+const firstChargeAmount = computed(() => firstCharge.value?.amount ?? null)
+const firstChargeDueDate = computed(() => firstCharge.value?.due_date ?? '')
 
 const availableExceptionalMembers = computed(() => {
     const existingIds = new Set(props.enrollments.map((e) => e.member_id))
@@ -146,7 +155,7 @@ function whatsAppAuthorizationUrl(row) {
     const fullPhone = cleanPhone.length === 9 ? `34${cleanPhone}` : cleanPhone
     
     const familyGreeting = row.family_name ? `Familia ${row.family_name}` : 'familia'
-    const text = `⚜️ *SCOUTS DE SAN JOSÉ* ⚜️\n📑 *AUTORIZACIÓN DE ACTIVIDAD*\n\nHola ${familyGreeting}!\n\nOs enviamos el enlace para confirmar la asistencia y subir la autorización firmada de *${row.member_name}* para la actividad *${props.event.title}*:\n\n👉 ${row.public_url}\n\nPodéis confirmar y subir el documento directamente desde el móvil. ¡Muchas gracias! ⚜️`
+    const text = `⚜️ *${groupShortName.value.toUpperCase()}* ⚜️\n📑 *AUTORIZACIÓN DE ACTIVIDAD*\n\nHola ${familyGreeting}!\n\nOs enviamos el enlace para confirmar la asistencia y subir la autorización firmada de *${row.member_name}* para la actividad *${props.event.title}*:\n\n👉 ${row.public_url}\n\nPodéis confirmar y subir el documento directamente desde el móvil. ¡Muchas gracias! ⚜️`
 
     return `https://wa.me/${fullPhone}?text=${encodeURIComponent(text)}`
 }
@@ -220,6 +229,9 @@ function createBudget() {
         <PageHeader :title="event.title" :subtitle="event.type_label" icon="calendar">
             <template #actions>
                 <Link :href="route('events.index')" class="btn-ghost btn-sm group"><ArrowLeft class="mr-1.5 h-4 w-4 text-slate-500 group-hover:text-slate-700 transition" /> Calendario</Link>
+                <button type="button" class="btn-secondary btn-sm group" @click="showWhatsAppModal = true">
+                    <MessageCircle class="mr-1.5 h-4 w-4 text-emerald-600 group-hover:text-emerald-700 transition" /> Avisar por WhatsApp
+                </button>
                 <Link v-if="event.budget_id" :href="route('budgets.show', event.budget_id)" class="btn-secondary btn-sm group"><Coins class="mr-1.5 h-4 w-4 text-amber-500 group-hover:text-amber-600 transition" /> Presupuesto</Link>
                 <button v-else-if="can.update" @click="createBudget" class="btn-secondary btn-sm group"><Coins class="mr-1.5 h-4 w-4 text-amber-500 group-hover:text-amber-600 transition" /> Crear Presupuesto</button>
                 <Link v-if="charges.length > 0" :href="route('charges.show', charges[0].id)" class="btn-secondary btn-sm group"><Euro class="mr-1.5 h-4 w-4 text-emerald-500 group-hover:text-emerald-600 transition" /> Ver Cobro</Link>
@@ -682,6 +694,16 @@ function createBudget() {
                 </div>
             </div>
         </Modal>
+
+        <WhatsAppCircularModal
+            :show="showWhatsAppModal"
+            :event="event"
+            :default-branch="event.branches?.[0] || 'grupo'"
+            :amount="firstChargeAmount"
+            :charge-due-date="firstChargeDueDate"
+            :enrollments="enrollments"
+            @close="showWhatsAppModal = false"
+        />
     </AppLayout>
 </template>
 
