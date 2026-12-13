@@ -10,8 +10,9 @@ import ConfirmButton from '@/Components/Shared/ConfirmButton.vue'
 import Modal from '@/Components/Shared/Modal.vue'
 import FormField from '@/Components/Shared/FormField.vue'
 import WhatsAppCircularModal from '@/Components/Shared/WhatsAppCircularModal.vue'
+import MedicalSheetModal from '@/Components/Events/MedicalSheetModal.vue'
 import { useToast } from '@/composables/useToast'
-import { ArrowLeft, Coins, Euro, Edit, Trash2, Tent, Users, FileText, UserPlus, MessageCircle, FileDown, Copy, X, FolderArchive, CheckCircle2, AlertTriangle, Circle, ChevronRight, ChevronDown, Box } from 'lucide-vue-next'
+import { ArrowLeft, Coins, Euro, Edit, Trash2, Tent, Users, FileText, UserPlus, MessageCircle, FileDown, Copy, X, FolderArchive, CheckCircle2, AlertTriangle, Circle, ChevronRight, ChevronDown, Box, HeartPulse } from 'lucide-vue-next'
 
 const props = defineProps({
     event: { type: Object, required: true },
@@ -45,6 +46,7 @@ const toast = useToast()
 const isPreparationOpen = ref(true)
 const showExceptionalModal = ref(false)
 const showWhatsAppModal = ref(false)
+const showMedicalSheetModal = ref(false)
 const selectedMemberId = ref('')
 
 const firstCharge = computed(() => props.charges?.[0] ?? null)
@@ -597,6 +599,14 @@ function createBudget() {
                         <a :href="route('events.pdf.dossier', event.id)" target="_blank" class="btn-secondary justify-start group"><Tent class="mr-2 h-4 w-4 text-slate-500 group-hover:text-slate-700 transition" /> Dossier de Programación (PDF)</a>
                         <a :href="route('events.pdf.materials', event.id)" target="_blank" class="btn-secondary justify-start group"><Box class="mr-2 h-4 w-4 text-slate-500 group-hover:text-slate-700 transition" /> Lista de material (PDF)</a>
                         <a :href="route('events.pdf.attendees', event.id)" target="_blank" class="btn-secondary justify-start group"><Users class="mr-2 h-4 w-4 text-slate-500 group-hover:text-slate-700 transition" /> Listado de asistentes (PDF)</a>
+                        <button
+                            v-if="can.viewMedicalSheet"
+                            type="button"
+                            class="btn-secondary justify-start border-red-200 bg-red-50/70 text-red-800 hover:bg-red-100/80 group"
+                            @click="showMedicalSheetModal = true"
+                        >
+                            <HeartPulse class="mr-2 h-4 w-4 text-red-600 group-hover:text-red-700 transition" /> Hoja médica móvil
+                        </button>
                         <a :href="route('events.pdf.circular', event.id)" target="_blank" class="btn-secondary justify-start group"><FileText class="mr-2 h-4 w-4 text-slate-500 group-hover:text-slate-700 transition" /> Circular (PDF)</a>
                     </div>
                 </section>
@@ -710,6 +720,13 @@ function createBudget() {
             :charge-due-date="firstChargeDueDate"
             :enrollments="enrollments"
             @close="showWhatsAppModal = false"
+        />
+
+        <MedicalSheetModal
+            v-if="can.viewMedicalSheet"
+            :show="showMedicalSheetModal"
+            :event="event"
+            @close="showMedicalSheetModal = false"
         />
     </AppLayout>
 </template>

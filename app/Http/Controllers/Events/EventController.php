@@ -208,6 +208,7 @@ class EventController extends Controller
             'can' => [
                 'update' => $request->user()->can('update', $event),
                 'delete' => $request->user()->can('delete', $event),
+                'viewMedicalSheet' => EventMedicalSheetController::canAccess($request->user(), $event),
             ],
         ]);
     }

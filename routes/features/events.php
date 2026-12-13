@@ -4,6 +4,7 @@ use App\Http\Controllers\Events\EventChargeController;
 use App\Http\Controllers\Events\EventChecklistController;
 use App\Http\Controllers\Events\EventController;
 use App\Http\Controllers\Events\EventEnrollmentController;
+use App\Http\Controllers\Events\EventMedicalSheetController;
 use App\Http\Controllers\Events\EventPdfController;
 use App\Http\Controllers\Public\EnrollmentController;
 use App\Http\Controllers\Public\IcalController;
@@ -35,6 +36,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('/eventos/{event}/checklist/{item}', [EventChecklistController::class, 'destroy'])->name('events.checklist.destroy');
 
     Route::post('/eventos/{event}/cobros', [EventChargeController::class, 'store'])->name('events.charges.store');
+
+    Route::get('/eventos/{event}/hoja-medica', EventMedicalSheetController::class)->name('events.medical-sheet');
 
     Route::get('/eventos/{event}/pdf/asistentes', [EventPdfController::class, 'attendees'])->name('events.pdf.attendees');
     Route::get('/eventos/{event}/pdf/circular', [EventPdfController::class, 'circular'])->name('events.pdf.circular');
