@@ -94,15 +94,16 @@ Controladores: `Events/*` · Páginas: `Pages/Events/*` · Rutas: `routes/featur
 | Flujo público de inscripción + autorización `/publico/inscripcion/{token}` | ✅ | `Public/EnrollmentController`; la familia confirma/declina y sube autorización |
 | Datos de padre/madre y dirección en la inscripción | ✅ | migraciones `add_parent_data…`, `add_address…` a `event_member` |
 | Checklist del evento (`EventChecklistItem`) | ✅ | `EventChecklistController` |
-| Cobro asociado al evento (`EventChargeController`) | ✅ | crea un `Charge` desde el evento |
+| Cobro asociado al evento (`EventChargeController`) | ✅ | crea un `Charge` desde el evento vía `ChargeAssignmentService` (con opción de **descuento de hermanos**) repartido entre los inscritos |
 | Disponibilidad de inventario para el evento | ✅ | `InventoryEventAvailabilityController` |
 | PDFs: asistentes, circular, autorización individual, ZIP, **dossier**, **lista de material**, **ficha de salida MSC** | ✅ | `EventPdfController`; `events.pdf.materials` (material agregado con cruce de disponibilidad) y `events.pdf.msc-outing` (el impreso oficial de la delegación) |
 | Suscripción iCal de solo lectura (token por usuario) | ✅ | `IcalController`, `IcalGenerator`, `User.ical_token` |
 | Exportación del calendario a PDF | ✅ | `EventPdfController@calendar` |
 | **Reparto de tareas del kraal para la salida** | ✅ | `EventChecklistItem.assigned_to` + `due_at`; se asigna desde `Events/Show` y las tareas sin cerrar salen en el panel de inicio de esa persona (`DashboardController` prop `tasks`). Sin recordatorios automáticos. |
-| **Hoja médica/dietética consolidada** de los asistentes a la salida | ✅ | `events.pdf.attendees` (`EventPdfController@attendees`): nombre, contacto, alergias/intolerancias/medicación, estado de pago. Enlazada desde el panel "Preparar salida". |
+| **Hoja médica/dietética consolidada** de los asistentes a la salida | ✅ | PDF `events.pdf.attendees` (`EventPdfController@attendees`) + **hoja médica rápida en pantalla (móvil)** bajo demanda (`GET /eventos/{event}/hoja-medica`, `EventMedicalSheetController` + `MedicalSheetModal.vue`) con buscador, filtro de alergias/medicación, llamada directa `tel:`, control RGPD Art. 9 y `activity_log`. |
 | **Panel "Preparar salida"** (estado de todos los pasos en `Events/Show`) | ✅ | `EventController@preparationSteps` + sección en `Pages/Events/Show.vue`: 8 pasos con estado ✅/⚠️/⬜, barra de progreso y acción directa (anclas + enlaces). Solo eventos con inscripción y gestor. |
 | **Avisos WhatsApp conectados a datos reales del evento** | ✅ | `WhatsAppCircularModal.vue` integrado en `Events/Show.vue` con datos reales (título, lugar, fechas, importe/vencimiento del primer cobro, `group.short_name`) y filtro «Solo sin autorización entregada» con enlaces `wa.me` sin filtrar `public_url` a roles sin gestión. |
+| **Duplicar salidas y campamentos** | ✅ | `POST /eventos/{event}/duplicar` (`EventDuplicateController` + `DuplicateEventAction` + `DuplicateEventModal.vue`): clona configuración MSC, checklist reseteada, actividades y presupuesto en borrador sin arrastrar inscripciones, firmas ni cobros antiguos. |
 | Circular genérica a las familias | ❌ aplazado | Hoy no se usa; lo que la familia necesita (la autorización) ya funciona con el enlace público + PDF. Solo si el grupo pide una circular con diseño. |
 
 ### 3.4 Secretaría — ✅

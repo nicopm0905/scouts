@@ -65,15 +65,15 @@ Crea un proyecto Kanban en GitHub (`Projects → New project → Board`) con **5
   - **Módulo:** Miembros · **Tamaño:** M
   - Pantalla de vista previa que sugiere cambios de sección según fecha de nacimiento (Castores → Lobatos → Rangers → Pioneros → Rutas), permitiendo excepciones manuales y aplicando todo en 1 clic con registro en `activitylog`.
 
-- [ ] **[Feat] Duplicar salidas y campamentos de cursos anteriores**
+- [x] **[Feat] Duplicar salidas y campamentos de cursos anteriores** *(implementado con TDD)*
   - **Módulo:** Eventos · **Tamaño:** S
   - Botón «Duplicar evento» en `Events/Show` que clona estructura (ramas, checklist base, actividades vinculadas y presupuesto plantilla) con nuevas fechas, sin copiar inscripciones ni firmas antiguas.
 
-- [ ] **[Feat] Hoja médica rápida en pantalla (móvil) con llamada directa de emergencia**
+- [x] **[Feat] Hoja médica rápida en pantalla (móvil) con llamada directa de emergencia** *(implementado con TDD)*
   - **Módulo:** Eventos · **Tamaño:** S
   - Vista compacta dentro de `Events/Show` (respetando `canSeeAttendeeHealthData` + `activitylog`) con filtro «Solo con alergias/medicación» y botón `tel:` al contacto familiar.
 
-- [ ] **[Feat] Unificar cobros de eventos con `ChargeAssignmentService` (descuento de hermanos opcional)**
+- [x] **[Feat] Unificar cobros de eventos con `ChargeAssignmentService` (descuento de hermanos opcional)** *(implementado con TDD)*
   - **Módulo:** Tesorería · **Tamaño:** S
   - Reemplazar la lógica duplicada en `EventChargeController` por `ChargeAssignmentService` y añadir checkbox «Aplicar descuento de hermanos» al crear el cobro de un campamento.
 
